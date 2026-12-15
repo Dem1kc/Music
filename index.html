@@ -23,6 +23,7 @@
         <h1>Создавай<br><em>своё звучание.</em></h1>
         <p class="muted intro">Идеи, тексты и песни — в одном месте.</p>
         <button class="primary large" id="newSongBtn"><span>＋</span> Новая песня</button>
+        <button class="learning-promo" data-nav="learning"><span class="learning-promo-icon">✦</span><span><b>Школа автора</b><small>Уроки, практика и разбор твоих текстов с AI-преподавателем</small></span><strong>ОТКРЫТЬ ›</strong></button>
 
         <div class="section-head"><h2>Быстрый доступ</h2><button class="text-btn" id="editQuickBtn">Изменить</button></div>
         <div class="quick-grid" id="quickGrid">
@@ -64,6 +65,7 @@
           <span id="wordCount">0 слов · 0 строк</span>
           <button class="text-btn" id="exportBtn">Экспорт текста ↗</button>
         </div>
+        <button class="secondary editor-coach-btn" id="analyzeSongBtn">✦ Разобрать текст с AI-преподавателем</button>
         <div class="editor-actions">
           <button class="secondary" id="addSectionBtn">＋ Добавить часть</button>
           <button class="primary" id="saveSongBtn">Сохранить</button>
@@ -77,6 +79,24 @@
         <button class="primary" id="addIdeaBtn">Сохранить идею</button>
         <div class="section-head"><h2>Сохранённое</h2></div>
         <div id="ideasList" class="ideas-list"></div>
+      </section>
+
+      <section class="screen" id="learningScreen">
+        <div class="eyebrow">РАЗВИВАЙ СВОЙ НАВЫК</div><h1>Школа <em>автора</em></h1>
+        <p class="muted">Учись писать сильнее: короткие уроки, практика и разбор собственных текстов.</p>
+        <div class="learning-progress"><div class="progress-top"><b>Твой прогресс</b><span id="learningProgressText">0 из 15 уроков</span></div><div class="progress-track"><span id="learningProgressBar"></span></div><small>Проходи уроки в своём темпе. Ответы сохраняются на устройстве.</small></div>
+        <div id="learningTracks" class="learning-tracks"></div>
+        <div id="lessonView" class="lesson-view" hidden><button class="back-btn" id="backToLessons">‹ Все направления</button><div id="lessonContent"></div></div>
+        <div class="coach-panel">
+          <div class="eyebrow">ТВОЙ ТВОРЧЕСКИЙ НАСТАВНИК</div><h2>AI-преподаватель</h2>
+          <p class="muted smallprint">Пришли свои строки или ответ на упражнение. Преподаватель разберёт сильные стороны, рифму, смысл и ритм, а затем предложит одно конкретное улучшение.</p>
+          <label class="field-label" for="coachFocus">Что разобрать?</label>
+          <select id="coachFocus" class="search"><option value="Общий разбор текста">Общий разбор текста</option><option value="Рифмы и созвучия">Рифмы и созвучия</option><option value="Смысл и образы">Смысл и образы</option><option value="Флоу и ритмика">Флоу и ритмика</option><option value="Припев и хук">Припев и хук</option><option value="Редактура строк">Редактура строк</option></select>
+          <label class="field-label" for="coachText">Твой текст</label><textarea id="coachText" class="idea-input" placeholder="Вставь куплет, припев или несколько строк…"></textarea>
+          <button class="primary" id="coachSendBtn">Разобрать мой текст</button>
+          <div id="coachStatus" class="coach-status" aria-live="polite"></div>
+          <article id="coachResult" class="coach-result" hidden></article>
+        </div>
       </section>
 
       <section class="screen" id="rhymesScreen">
@@ -95,7 +115,7 @@
         <div class="setting-row"><div><b>Автосохранение</b><small>Сохранять изменения при вводе</small></div><span class="toggle on">ВКЛ</span></div>
         <div class="setting-row"><div><b>Хранение</b><small>Локально на этом устройстве</small></div><span class="tag">OFFLINE</span></div>
         <div class="setting-row"><div><b>Версия</b><small>Songwriter Studio 1.0 · MVP</small></div><span class="tag">1.0</span></div>
-        <p class="muted smallprint">AI-функции пока не подключены. Для безопасной работы с AI потребуется серверный посредник — секретные ключи нельзя размещать в клиентском приложении.</p>
+        <div class="coach-settings"><label class="field-label" for="coachEndpoint">Адрес AI-сервера</label><input class="search" id="coachEndpoint" placeholder="https://твой-сервер.example/coach"><small class="muted">Адрес можно оставить пустым до настройки сервера. Секретный ключ хранится только на сервере, не в этом приложении.</small><button class="secondary" id="saveCoachEndpoint">Сохранить адрес</button></div><p class="muted smallprint">AI-разбор работает через отдельный защищённый сервер. Без его настройки приложение продолжает работать офлайн.</p>
         <button class="danger-btn" id="clearDataBtn">Удалить все локальные данные</button>
       </section>
     </main>
@@ -105,6 +125,7 @@
       <button class="tab" data-nav="library"><span>▤</span><small>Песни</small></button>
       <button class="tab" data-nav="editor"><span>✎</span><small>Писать</small></button>
       <button class="tab" data-nav="ideas"><span>✧</span><small>Идеи</small></button>
+      <button class="tab" data-nav="learning"><span>✦</span><small>Учиться</small></button>
       <button class="tab" data-nav="settings"><span>⚙</span><small>Ещё</small></button>
     </nav>
   </div>
