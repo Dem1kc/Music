@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
-  <title>Songwriter Studio</title>
+  <title>Songwriter Studio 2.0</title>
 </head>
 <body>
   <div class="app-shell">
@@ -55,6 +55,8 @@
           <input id="songGenre" placeholder="Жанр · например, мелодичный хип-хоп">
           <input id="songBpm" inputmode="numeric" placeholder="BPM">
         </div>
+        <div class="meta-row"><select id="songStatus" class="search"><option>Идея</option><option>Черновик</option><option>В работе</option><option>Готова</option></select><input id="songCover" placeholder="Цвет обложки (необязательно)"></div>
+        <div class="editor-toolbar"><button class="tool" id="duplicateVersionBtn">⧉ Сохранить версию</button><button class="tool" id="archiveSongBtn">↗ В архив</button></div>
         <div class="editor-toolbar">
           <button class="tool active" data-section="Куплет 1">＋ Куплет</button>
           <button class="tool" data-section="Припев">♫ Припев</button>
@@ -72,15 +74,24 @@
         </div>
       </section>
 
-      <section class="screen" id="ideasScreen">
-        <div class="eyebrow">ЛОВИ МОМЕНТ</div><h1>Банк <em>идей</em></h1>
-        <p class="muted">Сохраняй строки, образы и мысли, которые однажды станут песней.</p>
-        <textarea id="ideaInput" class="idea-input" placeholder="Запиши мысль, фразу или образ…"></textarea>
-        <button class="primary" id="addIdeaBtn">Сохранить идею</button>
-        <div class="section-head"><h2>Сохранённое</h2></div>
-        <div id="ideasList" class="ideas-list"></div>
+      <section class="screen" id="studioScreen">
+        <div class="eyebrow">ТВОИ ТВОРЧЕСКИЕ ИНСТРУМЕНТЫ</div><h1>Твоя <em>студия</em></h1>
+        <div class="studio-stats" id="studioStats"></div>
+        <div class="studio-grid">
+          <button class="studio-tile" data-panel="ideas"><b>✧ Банк идей</b><small>Строки, образы и мысли</small></button>
+          <button class="studio-tile" data-panel="rhymes"><b>⌁ Мастерская рифм</b><small>Созвучия и подборки</small></button>
+          <button class="studio-tile" data-panel="record"><b>● Запись голоса</b><small>Демо и вокальные наброски</small></button>
+          <button class="studio-tile" data-panel="beats"><b>♫ Библиотека битов</b><small>Минуса и плеер</small></button>
+          <button class="studio-tile" data-panel="archive"><b>▤ Творческий архив</b><small>Версии и завершённые песни</small></button>
+          <button class="studio-tile" data-panel="stats"><b>◷ Статистика</b><small>Твой творческий прогресс</small></button>
+        </div>
+        <div id="studioPanel" class="studio-panel"><div class="panel-head"><h2>Банк идей</h2></div><textarea id="ideaInput" class="idea-input" placeholder="Запиши мысль, фразу или образ…"></textarea><button class="primary" id="addIdeaBtn">Сохранить идею</button><div id="ideasList" class="ideas-list"></div></div>
+        <div id="recordPanel" class="studio-panel" hidden><div class="panel-head"><h2>Запись голоса</h2><span id="recordState" class="tag">ГОТОВО</span></div><p class="muted smallprint">Записывай мелодии и демо. Браузер запросит доступ к микрофону.</p><div class="record-controls"><button class="primary" id="recordStart">● Начать запись</button><button class="secondary" id="recordStop" disabled>Остановить</button></div><div id="recordingsList" class="ideas-list"></div></div>
+        <div id="beatsPanel" class="studio-panel" hidden><div class="panel-head"><h2>Библиотека битов</h2></div><label class="upload-tile">＋ Добавить аудиофайл<input id="beatUpload" type="file" accept="audio/*" multiple hidden></label><div id="beatsList" class="ideas-list"></div></div>
+        <div id="archivePanel" class="studio-panel" hidden><div class="panel-head"><h2>Творческий архив</h2></div><div id="archiveList" class="ideas-list"></div></div>
+        <div id="statsPanel" class="studio-panel" hidden><div class="panel-head"><h2>Статистика автора</h2></div><div id="statsDetail"></div></div>
+        <div id="rhymesPanel" class="studio-panel" hidden><div class="panel-head"><h2>Мастерская рифм</h2></div><label class="field-label" for="rhymeWord">Исходное слово</label><input class="search" id="rhymeWord" placeholder="Например: тишина"><button class="secondary" id="findRhymesBtn">Найти созвучия</button><div id="rhymeSuggestions" class="rhyme-suggestions"></div><label class="field-label" for="rhymeNotes">Мои варианты</label><textarea class="idea-input compact" id="rhymeNotes" placeholder="Записывай найденные рифмы…"></textarea><button class="primary" id="saveRhymeBtn">Сохранить подборку</button><div id="rhymeSaved" class="ideas-list"></div></div>
       </section>
-
       <section class="screen" id="learningScreen">
         <div class="eyebrow">РАЗВИВАЙ СВОЙ НАВЫК</div><h1>Школа <em>автора</em></h1>
         <p class="muted">Учись писать сильнее: короткие уроки, практика и разбор собственных текстов.</p>
@@ -99,22 +110,11 @@
         </div>
       </section>
 
-      <section class="screen" id="rhymesScreen">
-        <div class="eyebrow">ТВОРЧЕСКИЙ ИНСТРУМЕНТ</div><h1>Работа с <em>рифмой</em></h1>
-        <p class="muted">Пока это локальный блокнот для поиска созвучий. Онлайн-подбор рифм и AI подключим следующим этапом.</p>
-        <label class="field-label" for="rhymeWord">Исходное слово</label>
-        <input class="search" id="rhymeWord" placeholder="Например: тишина">
-        <label class="field-label" for="rhymeNotes">Свои варианты и созвучия</label>
-        <textarea class="idea-input compact" id="rhymeNotes" placeholder="Записывай найденные рифмы…"></textarea>
-        <button class="primary" id="saveRhymeBtn">Сохранить подборку</button>
-        <div id="rhymeSaved" class="ideas-list"></div>
-      </section>
-
       <section class="screen" id="settingsScreen">
         <div class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</div><h1>Настройки</h1>
         <div class="setting-row"><div><b>Автосохранение</b><small>Сохранять изменения при вводе</small></div><span class="toggle on">ВКЛ</span></div>
         <div class="setting-row"><div><b>Хранение</b><small>Локально на этом устройстве</small></div><span class="tag">OFFLINE</span></div>
-        <div class="setting-row"><div><b>Версия</b><small>Songwriter Studio 1.0 · MVP</small></div><span class="tag">1.0</span></div>
+        <div class="setting-row"><div><b>Версия</b><small>Songwriter Studio 2.0 · Full Studio</small></div><span class="tag">2.0</span></div>
         <div class="coach-settings"><label class="field-label" for="coachEndpoint">Адрес AI-сервера</label><input class="search" id="coachEndpoint" placeholder="https://твой-сервер.example/coach"><small class="muted">Адрес можно оставить пустым до настройки сервера. Секретный ключ хранится только на сервере, не в этом приложении.</small><button class="secondary" id="saveCoachEndpoint">Сохранить адрес</button></div><p class="muted smallprint">AI-разбор работает через отдельный защищённый сервер. Без его настройки приложение продолжает работать офлайн.</p>
         <button class="danger-btn" id="clearDataBtn">Удалить все локальные данные</button>
       </section>
@@ -124,7 +124,7 @@
       <button class="tab active" data-nav="home"><span>⌂</span><small>Главная</small></button>
       <button class="tab" data-nav="library"><span>▤</span><small>Песни</small></button>
       <button class="tab" data-nav="editor"><span>✎</span><small>Писать</small></button>
-      <button class="tab" data-nav="ideas"><span>✧</span><small>Идеи</small></button>
+      <button class="tab" data-nav="studio"><span>♫</span><small>Студия</small></button>
       <button class="tab" data-nav="learning"><span>✦</span><small>Учиться</small></button>
       <button class="tab" data-nav="settings"><span>⚙</span><small>Ещё</small></button>
     </nav>
