@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101411">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+  <title>Songwriter Studio</title>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark">S</span><div><strong>SONGWRITER</strong><small>STUDIO</small></div></div>
+      <button class="icon-btn" id="settingsBtn" aria-label="Настройки">⚙</button>
+    </header>
+
+    <main>
+      <section class="screen active" id="homeScreen">
+        <div class="eyebrow">ТВОЯ МУЗЫКАЛЬНАЯ МАСТЕРСКАЯ</div>
+        <h1>Создавай<br><em>своё звучание.</em></h1>
+        <p class="muted intro">Идеи, тексты и песни — в одном месте.</p>
+        <button class="primary large" id="newSongBtn"><span>＋</span> Новая песня</button>
+
+        <div class="section-head"><h2>Быстрый доступ</h2><button class="text-btn" id="editQuickBtn">Изменить</button></div>
+        <div class="quick-grid" id="quickGrid">
+          <button class="quick-card" data-action="new"><span>✎</span><b>Новый текст</b></button>
+          <button class="quick-card" data-action="library"><span>▤</span><b>Мои песни</b></button>
+          <button class="quick-card" data-action="ideas"><span>✧</span><b>Идеи</b></button>
+          <button class="quick-card" data-action="rhymes"><span>⌁</span><b>Рифмы</b></button>
+        </div>
+
+        <div class="section-head"><h2>Недавние проекты</h2><button class="text-btn" data-nav="library">Все</button></div>
+        <div id="recentSongs" class="recent-list"><div class="empty-state">Пока здесь пусто.<br>Создай первую песню.</div></div>
+        <div class="offline-note"><span class="status-dot"></span> Проекты сохраняются на этом устройстве</div>
+      </section>
+
+      <section class="screen" id="libraryScreen">
+        <div class="eyebrow">ТВОЯ КОЛЛЕКЦИЯ</div>
+        <div class="page-title-row"><h1>Мои песни</h1><button class="round-add" id="libraryAdd">＋</button></div>
+        <input class="search" id="songSearch" placeholder="Поиск по названию…" autocomplete="off">
+        <div id="songList" class="song-list"></div>
+      </section>
+
+      <section class="screen" id="editorScreen">
+        <div class="editor-top">
+          <button class="back-btn" id="backBtn">‹ Назад</button>
+          <span class="save-state" id="saveState">Сохранено</span>
+        </div>
+        <input class="title-input" id="songTitle" placeholder="Название песни">
+        <div class="meta-row">
+          <input id="songGenre" placeholder="Жанр · например, мелодичный хип-хоп">
+          <input id="songBpm" inputmode="numeric" placeholder="BPM">
+        </div>
+        <div class="editor-toolbar">
+          <button class="tool active" data-section="Куплет 1">＋ Куплет</button>
+          <button class="tool" data-section="Припев">♫ Припев</button>
+          <button class="tool" data-section="Бридж">◇ Бридж</button>
+        </div>
+        <div id="lyricsSections" class="lyrics-sections"></div>
+        <div class="editor-bottom">
+          <span id="wordCount">0 слов · 0 строк</span>
+          <button class="text-btn" id="exportBtn">Экспорт текста ↗</button>
+        </div>
+        <div class="editor-actions">
+          <button class="secondary" id="addSectionBtn">＋ Добавить часть</button>
+          <button class="primary" id="saveSongBtn">Сохранить</button>
+        </div>
+      </section>
+
+      <section class="screen" id="ideasScreen">
+        <div class="eyebrow">ЛОВИ МОМЕНТ</div><h1>Банк <em>идей</em></h1>
+        <p class="muted">Сохраняй строки, образы и мысли, которые однажды станут песней.</p>
+        <textarea id="ideaInput" class="idea-input" placeholder="Запиши мысль, фразу или образ…"></textarea>
+        <button class="primary" id="addIdeaBtn">Сохранить идею</button>
+        <div class="section-head"><h2>Сохранённое</h2></div>
+        <div id="ideasList" class="ideas-list"></div>
+      </section>
+
+      <section class="screen" id="rhymesScreen">
+        <div class="eyebrow">ТВОРЧЕСКИЙ ИНСТРУМЕНТ</div><h1>Работа с <em>рифмой</em></h1>
+        <p class="muted">Пока это локальный блокнот для поиска созвучий. Онлайн-подбор рифм и AI подключим следующим этапом.</p>
+        <label class="field-label" for="rhymeWord">Исходное слово</label>
+        <input class="search" id="rhymeWord" placeholder="Например: тишина">
+        <label class="field-label" for="rhymeNotes">Свои варианты и созвучия</label>
+        <textarea class="idea-input compact" id="rhymeNotes" placeholder="Записывай найденные рифмы…"></textarea>
+        <button class="primary" id="saveRhymeBtn">Сохранить подборку</button>
+        <div id="rhymeSaved" class="ideas-list"></div>
+      </section>
+
+      <section class="screen" id="settingsScreen">
+        <div class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</div><h1>Настройки</h1>
+        <div class="setting-row"><div><b>Автосохранение</b><small>Сохранять изменения при вводе</small></div><span class="toggle on">ВКЛ</span></div>
+        <div class="setting-row"><div><b>Хранение</b><small>Локально на этом устройстве</small></div><span class="tag">OFFLINE</span></div>
+        <div class="setting-row"><div><b>Версия</b><small>Songwriter Studio 1.0 · MVP</small></div><span class="tag">1.0</span></div>
+        <p class="muted smallprint">AI-функции пока не подключены. Для безопасной работы с AI потребуется серверный посредник — секретные ключи нельзя размещать в клиентском приложении.</p>
+        <button class="danger-btn" id="clearDataBtn">Удалить все локальные данные</button>
+      </section>
+    </main>
+
+    <nav class="tabbar">
+      <button class="tab active" data-nav="home"><span>⌂</span><small>Главная</small></button>
+      <button class="tab" data-nav="library"><span>▤</span><small>Песни</small></button>
+      <button class="tab" data-nav="editor"><span>✎</span><small>Писать</small></button>
+      <button class="tab" data-nav="ideas"><span>✧</span><small>Идеи</small></button>
+      <button class="tab" data-nav="settings"><span>⚙</span><small>Ещё</small></button>
+    </nav>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="./app.js"></script>
+</body>
+</html>

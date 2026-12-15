@@ -1,0 +1,11 @@
+{
+  "name": "Songwriter Studio",
+  "short_name": "Songwriter",
+  "description": "Личная мастерская для создания песен",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0e120f",
+  "theme_color": "#101411",
+  "icons": []
+}
