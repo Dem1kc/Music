@@ -8,7 +8,7 @@
 - Студия с банком идей, мастерской рифм, записью голоса, библиотекой битов, архивом и статистикой.
 - Запись голоса через микрофон браузера (MediaRecorder). Требуется HTTPS и разрешение микрофона; на iPhone используйте Safari.
 - Импорт аудиофайлов в библиотеку битов и встроенное прослушивание.
-- Поиск рифм по небольшому встроенному словарю совпадений окончаний. Это офлайн-помощник, не полноценный фонетический словарь.
+- Поиск рифм по расширенным офлайн-группам созвучий; можно выбрать несколько вариантов и добавить их в собственную подборку. Это локальный словарь, а не полноценный фонетический анализатор.
 - Локальная статистика песен, слов, идей, рифм, битов и записей.
 - IndexedDB обновлена до версии 2 с новыми хранилищами; существующие записи версии 1 сохраняются при обновлении базы.
 
@@ -30,3 +30,20 @@
 
 ## AI-преподаватель
 Для реальных AI-разборов нужен отдельный endpoint. Не размещайте API-ключ в `app.js`, HTML или публичном репозитории. См. папку `worker` и инструкции версии 1.2.
+
+
+## Songwriter Studio 2.0.2 — Rhyme Workshop update
+
+- Expanded offline Russian rhyme bank with curated word families.
+- Results are separated into close/exact rhyme candidates, approximate sound matches, and phrase ideas where available.
+- Multiple candidates can be selected and appended to the personal rhyme notes.
+- Search can also be started by pressing Enter in the source-word field.
+- Search is local/offline and heuristic: it is not a complete linguistic dictionary and does not reliably determine lexical stress for every Russian word.
+
+
+## Songwriter Studio 2.0.3 — Bilingual Rhyme Workshop
+- Added Russian / English / auto / both-language search modes.
+- Added curated English rhyme families and phrase rhymes.
+- Added approximate tail-sound matching for both languages.
+- Results remain offline and selectable; selected words can be saved into the user's rhyme collection.
+- This is a lightweight offline dictionary/heuristic matcher, not a full phonetic dictionary: stress, pronunciation variants and multi-syllabic phoneme alignment are not guaranteed.

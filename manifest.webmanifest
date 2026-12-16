@@ -1,7 +1,7 @@
 {
-  "name": "Songwriter Studio 2.0",
+  "name": "Songwriter Studio 2.0.2",
   "short_name": "Songwriter",
-  "description": "Личная мастерская для создания песен",
+  "description": "Личная мастерская для создания песен и рифм",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

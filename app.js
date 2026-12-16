@@ -141,15 +141,55 @@ function setStudioPanel(name){
 }
 $$('[data-panel]').forEach(b=>b.onclick=()=>setStudioPanel(b.dataset.panel));
 async function renderStudio(){setStudioPanel('ideas');const songs=await all('songs'),ideas=await all('ideas');$('#studioStats').innerHTML=`<div><b>${songs.length}</b><small>песен</small></div><div><b>${ideas.length}</b><small>идей</small></div><div><b>${songs.filter(s=>s.status==='Готова').length}</b><small>готово</small></div>`}
-$('#findRhymesBtn').onclick=()=>{
- const word=$('#rhymeWord').value.trim().toLocaleLowerCase('ru');if(!word){toast('Введи слово');return}
- const ending=word.slice(-3), tail=word.slice(-2);
- const bank=['тишина','глубина','времена','имена','вина','весна','страна','волна','луна','стена','мечта','пустота','высота','темнота','простота','судьба','мольба','ходьба','звезда','среда','вода','ода','города','года','снова','слова','права','трава','голоса','полоса','небеса','чудеса'];
- const found=bank.filter(x=>x!==word&&(x.endsWith(ending)||x.endsWith(tail))).slice(0,12);
- const root=$('#rhymeSuggestions');root.innerHTML='';
- if(!found.length){root.textContent='В локальном словаре точных совпадений нет. Попробуй поискать ассонансы или добавить собственные варианты ниже.';return}
- found.forEach(x=>{const b=document.createElement('button');b.className='rhyme-chip';b.textContent=x;b.onclick=()=>{$('#rhymeNotes').value+=($('#rhymeNotes').value?'\n':'')+x};root.appendChild(b)});
+// Offline bilingual rhyme workshop. Curated families + approximate spelling/sound matching.
+const rhymeFamilies={
+ ru:{
+ 'овь':['кровь','вновь','бровь','морковь','свекровь'], 'ина':['тишина','глубина','вина','весна','страна','волна','луна','стена','равнина','долина','картина','причина','машина','витрина','паутина','вершина','пружина','половина'],
+ 'ота':['пустота','высота','темнота','простота','красота','частота','доброта','суета','мечта','черта'], 'ьба':['судьба','мольба','ходьба','борьба','служба','дружба'], 'ода':['вода','свобода','погода','природа','невзгода','порода'],
+ 'ова':['снова','слова','права','трава','голова','основа','обнова'], 'оса':['голоса','полоса','роса','оса','коса','гроза'], 'ать':['опять','понять','терять','летать','мечтать','молчать','кричать','дышать','держать','сказать','искать','бежать','мешать','решать','писать','считать','читать','играть','обнять','принять','узнать','создать','связать','сиять','влиять','стоять'],
+ 'ить':['любить','забыть','говорить','уходить','приходить','простить','хранить','ценить','дарить','творить'], 'ние':['сомнение','мгновение','вдохновение','движение','прощение','забвение','сравнение','стремление','спасение','значение','решение'], 'ния':['желания','расстояния','воспоминания','обещания','признания','касания','страдания','здания','молчания'],
+ 'ень':['тень','день','лень','олень','ремень','ступень','мишень','осень'], 'ой':['тобой','собой','покой','герой','живой','иной','родной','больной','стальной','золотой','молодой','пустой','порой','горой','игрой','зарёй','землёй','волной','тишиной'],
+ 'ом':['дом','потом','вдвоём','огнём','днём','дождём','плечом','мостом','листом'], 'ах':['глазах','небесах','голосах','адресах','полюсах','часах','шагах','берегах'], 'ей':['дверей','морей','огней','людей','теней','ночей','путей','новостей'],
+ 'ук':['звук','вдруг','вокруг','друг','стук','лук','испуг'], 'ар':['пожар','удар','кошмар','базар','экземпляр','янтарь'], 'ица':['лица','граница','столица','единица','страница','ресницы','птица','спица'], 'ы':['мечты','цветы','мосты','листы','следы','черты','посты','холсты']
+ },
+ en:{
+ 'ove':['love','dove','above','glove','shove'], 'ight':['night','light','sight','flight','bright','tonight','midnight','right','write'], 'ay':['day','away','stay','way','say','play','gray','pray','display'],
+ 'ame':['flame','name','same','game','frame','shame'], 'ore':['more','door','before','shore','floor','restore'], 'air':['care','air','there','where','share','stare','prayer'],
+ 'eart':['heart','start','part',' apart','art'], 'ime':['time','rhyme','climb','chime','prime','crime'], 'own':['down','town','crown','sound','around'], 'end':['end','friend',' again','pretend','defend'],
+ 'ee':['free','see','me','be','dream','believe'], 'old':['cold','hold','told','gold','fold'], 'ain':['rain','pain','again','remain','chain','train'], 'ell':['tell','well','fell','shell','spell'],
+ 'ace':['place','face','space','chase','grace'], 'ove2':['move','prove','groove','remove'], 'ear':['fear','near','clear','year','tear'], 'one':['alone','known','stone','phone','grown']
+ }
 };
+const rhymePhrases={
+ ru:{'любовь':['без лишних слов','и всё равно','снова в окно','среди миров','не найти покров'],'тишина':['где нас нет вчера','до самого утра','внутри меня'],'мечта':['моя высота','сквозь города','с чистого листа'],'боль':['не моя роль','уйти домой','побыть собой']},
+ en:{'love':['rise above','all I was dreaming of','never enough','stars up above'],'night':['city lights','out of sight','stay all night','chasing the light'],'forever':['together','light as a feather','through any weather'],'heart':['world apart','a brand new start','written in the stars']}
+};
+const normalize=(w,lang)=>lang==='en'?w.toLowerCase().replace(/[^a-z']/g,''):w.toLocaleLowerCase('ru').replace(/ё/g,'е').replace(/[^а-я]/g,'');
+function detectRhymeLanguage(raw){return /[a-z]/i.test(raw)&&!/[а-яё]/i.test(raw)?'en':'ru'}
+function rhymeTail(w,lang){const v=lang==='en'?/[aeiouy][a-z']*$/:/[аеёиоуыэюя][а-я]*$/;const m=w.match(v);return m?m[0]:w.slice(-2)}
+function phoneticScore(a,b,lang){const ta=rhymeTail(a,lang),tb=rhymeTail(b,lang);let score=0;if(ta===tb)score+=7;else if(ta.slice(-3)===tb.slice(-3))score+=5;else if(ta.slice(-2)===tb.slice(-2))score+=3;else if(ta.slice(-1)===tb.slice(-1))score+=1;
+ const ca=a.slice(-2),cb=b.slice(-2);if(ca===cb)score+=3;if(a.slice(-3)===b.slice(-3))score+=4;return score}
+const allRhymeWords={ru:[...new Set(Object.values(rhymeFamilies.ru).flat().map(x=>normalize(x,'ru')))],en:[...new Set(Object.values(rhymeFamilies.en).flat().map(x=>normalize(x,'en')))]};
+let selectedRhymes=[];
+function renderRhymeChoices(groups){
+ const root=$('#rhymeSuggestions');root.innerHTML='';selectedRhymes=[];$('#addSelectedRhymes').disabled=true;
+ const sections=[['ТОЧНЫЕ / СИЛЬНЫЕ РИФМЫ',groups.exact],['ПРИБЛИЖЁННЫЕ СОЗВУЧИЯ',groups.near],['РИФМЕННЫЕ ФРАЗЫ',groups.phrases]];
+ if(!sections.some(x=>x[1].length)){root.textContent='Пока нет подходящих вариантов в офлайн-словаре. Попробуй другое окончание или добавь собственные варианты.';return}
+ sections.forEach(([title,arr])=>{if(!arr.length)return;const h=document.createElement('div');h.className='rhyme-group-title';h.textContent=title;root.appendChild(h);arr.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='rhyme-chip';b.textContent=item.word;b.setAttribute('aria-pressed','false');b.title=item.lang==='en'?'English':'Русский';b.onclick=()=>{const i=selectedRhymes.indexOf(item.word);if(i>=0){selectedRhymes.splice(i,1);b.classList.remove('selected');b.setAttribute('aria-pressed','false')}else{selectedRhymes.push(item.word);b.classList.add('selected');b.setAttribute('aria-pressed','true')}$('#addSelectedRhymes').disabled=!selectedRhymes.length};root.appendChild(b)})});
+}
+function findRhymeGroups(raw){
+ const mode=$('#rhymeLanguage')?.value||'auto';const langs=mode==='both'?['ru','en']:[mode==='auto'?detectRhymeLanguage(raw):mode];const exact=[],near=[],phrases=[];
+ langs.forEach(lang=>{const word=normalize(raw,lang);if(!word)return;const families=rhymeFamilies[lang],family=Object.entries(families).filter(([k])=>word.endsWith(k)).flatMap(([,v])=>v).map(x=>normalize(x,lang));
+ const unique=[...new Set(family)].filter(x=>x!==word);unique.forEach(x=>exact.push({word:x,lang}));
+ const candidates=allRhymeWords[lang].filter(x=>x!==word&&!unique.includes(x)).map(x=>({word:x,score:phoneticScore(word,x,lang),lang})).filter(x=>x.score>=4).sort((a,b)=>b.score-a.score).slice(0,18);near.push(...candidates);
+ (rhymePhrases[lang][word]||[]).forEach(x=>phrases.push({word:x,lang}));
+ });
+ const dedupe=a=>[...new Map(a.map(x=>[x.word,x])).values()];return {exact:dedupe(exact).slice(0,30),near:dedupe(near).slice(0,30),phrases:dedupe(phrases)};
+}
+$('#findRhymesBtn').onclick=()=>{const word=$('#rhymeWord').value.trim();if(!word){toast('Введи слово');return}renderRhymeChoices(findRhymeGroups(word))};
+$('#rhymeWord').addEventListener('keydown',e=>{if(e.key==='Enter')$('#findRhymesBtn').click()});
+$('#rhymeLanguage').addEventListener('change',()=>{if($('#rhymeWord').value.trim())$('#findRhymesBtn').click()});
+$('#addSelectedRhymes').onclick=()=>{if(!selectedRhymes.length)return;const area=$('#rhymeNotes');area.value+=(area.value?'\n':'')+selectedRhymes.join('\n');selectedRhymes=[];$('#rhymeSuggestions').querySelectorAll('.rhyme-chip.selected').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});$('#addSelectedRhymes').disabled=true;toast('Выбранные рифмы добавлены')};
 let mediaRecorder=null,recordChunks=[];
 $('#recordStart').onclick=async()=>{
  try{const stream=await navigator.mediaDevices.getUserMedia({audio:true});recordChunks=[];mediaRecorder=new MediaRecorder(stream);
