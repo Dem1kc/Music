@@ -90,7 +90,24 @@
         <div id="beatsPanel" class="studio-panel" hidden><div class="panel-head"><h2>Библиотека битов</h2></div><label class="upload-tile">＋ Добавить аудиофайл<input id="beatUpload" type="file" accept="audio/*" multiple hidden></label><div id="beatsList" class="ideas-list"></div></div>
         <div id="archivePanel" class="studio-panel" hidden><div class="panel-head"><h2>Творческий архив</h2></div><div id="archiveList" class="ideas-list"></div></div>
         <div id="statsPanel" class="studio-panel" hidden><div class="panel-head"><h2>Статистика автора</h2></div><div id="statsDetail"></div></div>
-        <div id="rhymesPanel" class="studio-panel" hidden><div class="panel-head"><h2>Мастерская рифм</h2></div><label class="field-label" for="rhymeLanguage">Язык рифм</label><select class="search" id="rhymeLanguage"><option value="auto">Автоопределение</option><option value="ru">Русский</option><option value="en">English</option><option value="both">Оба языка</option></select><label class="field-label" for="rhymeWord">Исходное слово или фраза</label><input class="search" id="rhymeWord" placeholder="Например: любовь / forever / night"><button class="secondary" id="findRhymesBtn">Найти рифмы</button><p class="muted smallprint">Ищи на русском и английском. Выбирай несколько вариантов и добавляй их в подборку.</p><div id="rhymeSuggestions" class="rhyme-suggestions"></div><button class="secondary" id="addSelectedRhymes" disabled>Добавить выбранные варианты</button><label class="field-label" for="rhymeNotes">Мои варианты</label><textarea class="idea-input compact" id="rhymeNotes" placeholder="Записывай найденные рифмы…"></textarea><button class="primary" id="saveRhymeBtn">Сохранить подборку</button><div id="rhymeSaved" class="ideas-list"></div></div>
+        <div id="rhymesPanel" class="studio-panel" hidden><div class="panel-head"><h2>Мастерская рифм</h2></div><label class="field-label" for="rhymeLanguage">Язык рифм</label><select class="search" id="rhymeLanguage"><option value="auto">Автоопределение</option><option value="ru">Русский</option><option value="en">English</option><option value="both">Оба языка</option></select><label class="field-label" for="rhymeWord">Исходное слово или фраза</label><input class="search" id="rhymeWord" placeholder="Слово или фраза: в твоих глазах / forever / night"><button class="secondary" id="findRhymesBtn">Найти рифмы</button><p class="muted smallprint">Вводи одно слово или целую фразу. Поиск анализирует последнее слово, ищет многосложные созвучия и предлагает варианты фраз. Всё работает офлайн. Дополнительно оцениваются число слогов и известное положение ударения.</p><div id="rhymeSuggestions" class="rhyme-suggestions"></div><button class="secondary" id="addSelectedRhymes" disabled>Добавить выбранные варианты</button><div class="rhyme-analysis-panel">
+<h3>Разбор четверостишия</h3>
+<p class="muted smallprint">Вставь четыре строки. Приложение оценит окончания, возможные схемы рифмовки, внутренние созвучия и примерное число слогов.</p>
+<textarea class="idea-input" id="rhymeVerseInput" rows="5" placeholder="Ночь опускается на города&#10;Я снова ищу в тишине голоса&#10;Мысли уносят меня в облака&#10;Но возвращают туда, где весна"></textarea>
+<button class="secondary" id="analyzeVerseBtn">Разобрать четверостишие</button>
+<div id="verseAnalysisResult" class="verse-analysis-result" aria-live="polite"></div>
+</div>
+<div class="rhyme-analysis-panel" id="lineBuilderPanel">
+<h3>Конструктор рифмованных строк</h3>
+<p class="muted smallprint">Сформулируй мысль своими словами. Конструктор предложит заготовки продолжения на основе локального словаря — их можно переписать под свой стиль.</p>
+<label class="field-label" for="lineThoughtInput">Твоя мысль</label>
+<textarea class="idea-input" id="lineThoughtInput" rows="3" placeholder="Например: я всё ещё помню тот вечер"></textarea>
+<label class="field-label" for="lineEndingInput">Слово, на которое хочешь рифмовать (необязательно)</label>
+<input class="idea-input" id="lineEndingInput" placeholder="Например: огни"/>
+<button class="secondary" id="buildLinesBtn">Подобрать заготовки</button>
+<div id="lineBuilderResults" class="verse-analysis-result" aria-live="polite"></div>
+</div>
+<label class="field-label" for="rhymeNotes">Мои варианты</label><textarea class="idea-input compact" id="rhymeNotes" placeholder="Записывай найденные рифмы…"></textarea><button class="primary" id="saveRhymeBtn">Сохранить подборку</button><div id="rhymeSaved" class="ideas-list"></div></div>
       </section>
       <section class="screen" id="learningScreen">
         <div class="eyebrow">РАЗВИВАЙ СВОЙ НАВЫК</div><h1>Школа <em>автора</em></h1>

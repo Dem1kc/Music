@@ -56,3 +56,20 @@
 .inline-rhyme-results{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 2px;padding:10px;background:#111713;border:1px solid var(--line);border-radius:12px}
 .inline-rhyme-results[hidden]{display:none}
 .inline-rhyme-results:empty{display:none}
+
+
+/* Quatrain rhyme and rhythm analysis */
+.rhyme-analysis-panel{margin-top:24px;padding:18px;border:1px solid var(--border,#29352e);border-radius:18px;background:rgba(255,255,255,.025)}
+.rhyme-analysis-panel h3{margin:0 0 8px;font-size:1.08rem}
+.rhyme-analysis-panel textarea{width:100%;min-height:132px;resize:vertical;line-height:1.65}
+.verse-analysis-result{display:grid;gap:10px;margin-top:16px}
+.analysis-summary{font-weight:750;color:var(--accent,#b4f36b);margin:0}
+.verse-lines{display:grid;gap:8px}
+.verse-line{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+.verse-line span{font-weight:650;overflow-wrap:anywhere}
+.verse-line small{color:var(--muted,#929b94);font-size:.78rem}
+.verse-analysis-result .smallprint{margin:0;line-height:1.5}
+
+#lineBuilderPanel .idea-input{width:100%;margin:6px 0 12px}
+#lineBuilderResults .verse-line{gap:8px}
+#lineBuilderResults button{justify-self:start}
