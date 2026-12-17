@@ -1,7 +1,7 @@
 {
-  "name": "Songwriter Studio 2.1 Offline Mentor",
+  "name": "Songwriter Studio 3.0 Offline Edition",
   "short_name": "Songwriter",
-  "description": "Личная офлайн-мастерская для создания песен и обучения",
+  "description": "Автономная мастерская для создания песен, обучения и локальной записи",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

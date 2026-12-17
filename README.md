@@ -1,4 +1,4 @@
-# Songwriter Studio 2.1 — Full Studio + Offline Mentor
+# Songwriter Studio 3.0 — Full Studio + Offline Edition
 
 Обновлённая PWA-сборка для GitHub Pages. Приложение остаётся локальным: песни, идеи, рифмы, аудиофайлы и записи хранятся в IndexedDB на устройстве.
 
@@ -46,7 +46,7 @@
 - This is a lightweight offline dictionary/heuristic matcher, not a full phonetic dictionary: stress, pronunciation variants and multi-syllabic phoneme alignment are not guaranteed.
 
 
-## Songwriter Studio 2.1 — Offline Mentor
+## Songwriter Studio 3.0 — Offline Edition
 
 - Added Songwriter Mentor that runs entirely in the browser on the device.
 - No server endpoint, API key, account, or network request is used for mentor analysis.
@@ -54,3 +54,15 @@
 - Lesson answers can be reviewed locally; recent mentor reviews are stored in localStorage.
 - Important limitation: this is a rule-based offline mentor, not a generative AI model. It cannot reliably judge melody, actual vocal flow, nuanced meaning, or generate open-ended original text.
 - All mentor checks are heuristic and should be treated as suggestions, not definitive linguistic analysis.
+
+
+## Версия 3.0 — Offline Edition
+
+- Удалены внешние Google Fonts: интерфейс использует системные шрифты.
+- Service Worker кэширует локальные файлы приложения и не делает сетевых запросов при работе интерфейса.
+- Добавлен «Паспорт автора» для локального хранения жанров, тем, настроения и фирменных слов/образов.
+- Добавлен экспорт и импорт резервной копии: песни, идеи, рифмы, версии, аудиозаписи, биты, прогресс обучения и история наставника. Аудиофайлы включаются в JSON-копию, поэтому размер файла может быть большим.
+- Сохранена прежняя IndexedDB `songwriter-studio-db` и версия схемы 2, чтобы не потерять существующие проекты.
+
+### Важно об автономности
+GitHub Pages требует интернет для первой загрузки и публикации обновлений. После открытия приложения онлайн Service Worker сохраняет локальные файлы, и дальнейшая работа приложения возможна без сети. Доступ к микрофону зависит от разрешений Safari и защищённого HTTPS-контекста. Резервные копии рекомендуется периодически сохранять отдельно: очистка данных Safari может удалить локальные проекты.

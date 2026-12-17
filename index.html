@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
-  <title>Songwriter Studio 2.1 · Offline Mentor</title>
+  <title>Songwriter Studio 3.0 · Offline Edition</title>
 </head>
 <body>
   <div class="app-shell">
@@ -118,7 +118,19 @@
         <div class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</div><h1>Настройки</h1>
         <div class="setting-row"><div><b>Автосохранение</b><small>Сохранять изменения при вводе</small></div><span class="toggle on">ВКЛ</span></div>
         <div class="setting-row"><div><b>Хранение</b><small>Локально на этом устройстве</small></div><span class="tag">OFFLINE</span></div>
-        <div class="setting-row"><div><b>Версия</b><small>Songwriter Studio 2.1 · Offline Mentor</small></div><span class="tag">2.1</span></div>
+        <div class="setting-row"><div><b>Версия</b><small>Songwriter Studio 3.0 · Offline Edition</small></div><span class="tag">3.0</span></div>
+        <div class="coach-settings"><b>Паспорт автора</b><p class="muted smallprint">Сохрани ориентиры своего звучания. Они останутся только на этом устройстве.</p>
+          <label class="field-label" for="styleGenres">Мои направления</label><input class="search" id="styleGenres" placeholder="Например: мелодичный хип-хоп, поп-рэп">
+          <label class="field-label" for="styleThemes">Темы, о которых я пишу</label><input class="search" id="styleThemes" placeholder="Например: отношения, выбор, взросление">
+          <label class="field-label" for="styleMood">Настроение и подача</label><input class="search" id="styleMood" placeholder="Например: честно, мелодично, с контрастом">
+          <label class="field-label" for="styleWords">Мои слова, образы и фирменные фразы</label><textarea class="idea-input compact" id="styleWords" placeholder="Слова, образы, обороты, которые хочется развивать"></textarea>
+          <button class="primary" id="saveStyleBtn">Сохранить мой стиль</button>
+        </div>
+        <div class="coach-settings"><b>Резервная копия</b><p class="muted smallprint">Экспортируй песни, версии, идеи, рифмы, уроки и локальные аудиофайлы. Храни копию отдельно от телефона.</p>
+          <button class="primary" id="exportBackupBtn">↓ Создать резервную копию</button>
+          <label class="upload-tile">↑ Восстановить из копии<input id="importBackupInput" type="file" accept="application/json,.json" hidden></label>
+          <small class="muted">Импорт заменит текущие локальные записи данными из выбранной копии.</small>
+        </div>
         <div class="coach-settings"><b>Songwriter Mentor</b><p class="muted smallprint">Наставник работает прямо в браузере на этом iPhone: без сервера, аккаунта, API-ключа и передачи текстов в сеть. Анализ основан на локальных правилах и учебной базе, поэтому он не является генеративной нейросетью и может ошибаться в оценке звучания.</p><span class="tag">ЛОКАЛЬНАЯ РАБОТА</span></div>
         <button class="danger-btn" id="clearDataBtn">Удалить все локальные данные</button>
       </section>

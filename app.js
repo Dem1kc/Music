@@ -152,9 +152,23 @@ $('#clearMentorHistory').onclick=()=>{localStorage.removeItem(MENTOR_HISTORY_KEY
 renderMentorHistory();
 
 $('#settingsBtn').onclick=()=>showScreen('settings');
+
+// Songwriter Studio 3.0 — local author profile and complete portable backup.
+const STYLE_KEY='sw-author-style';
+function loadAuthorStyle(){try{const v=JSON.parse(localStorage.getItem(STYLE_KEY)||'{}');$('#styleGenres').value=v.genres||'';$('#styleThemes').value=v.themes||'';$('#styleMood').value=v.mood||'';$('#styleWords').value=v.words||''}catch(e){}}
+$('#saveStyleBtn').onclick=()=>{const v={genres:$('#styleGenres').value.trim(),themes:$('#styleThemes').value.trim(),mood:$('#styleMood').value.trim(),words:$('#styleWords').value.trim(),updatedAt:Date.now()};localStorage.setItem(STYLE_KEY,JSON.stringify(v));toast('Твой творческий профиль сохранён')};
+loadAuthorStyle();
+const BACKUP_STORES=['songs','ideas','rhymes','beats','recordings','versions'];
+const BACKUP_KEYS=['sw-learning-progress','sw-learning-drafts','sw-offline-mentor-history',STYLE_KEY];
+function blobToDataURL(blob){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(reader.error);reader.readAsDataURL(blob)})}
+function dataURLToBlob(data){const parts=data.split(',');const mime=(parts[0].match(/data:([^;]+)/)||[])[1]||'application/octet-stream';const binary=atob(parts[1]||'');const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return new Blob([bytes],{type:mime})}
+async function exportBackup(){const payload={format:'songwriter-studio-backup',version:1,appVersion:'3.0',createdAt:new Date().toISOString(),stores:{},local:{}};for(const name of BACKUP_STORES){payload.stores[name]=await all(name);for(const row of payload.stores[name]){for(const key of ['blob'])if(row[key] instanceof Blob)row[key]={__blob:true,data:await blobToDataURL(row[key])}}}for(const key of BACKUP_KEYS){const value=localStorage.getItem(key);if(value!==null)payload.local[key]=value}const blob=new Blob([JSON.stringify(payload)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='songwriter-studio-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);toast('Резервная копия создана')}
+$('#exportBackupBtn').onclick=()=>exportBackup().catch(e=>{console.error(e);toast('Не удалось создать копию')});
+$('#importBackupInput').onchange=async e=>{const file=e.target.files?.[0];if(!file)return;try{const payload=JSON.parse(await file.text());if(payload.format!=='songwriter-studio-backup'||!payload.stores)throw new Error('Неверный формат копии');if(!confirm('Заменить текущие песни, идеи, рифмы и аудиозаписи данными из этой копии?'))return;for(const name of BACKUP_STORES){const rows=Array.isArray(payload.stores[name])?payload.stores[name]:[];await new Promise((resolve,reject)=>{const tx=db.transaction(name,'readwrite'),os=tx.objectStore(name);os.clear();for(const row of rows){const copy={...row};for(const key of ['blob'])if(copy[key]?.__blob)copy[key]=dataURLToBlob(copy[key].data);os.put(copy)}tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error)})}for(const key of BACKUP_KEYS){if(Object.prototype.hasOwnProperty.call(payload.local||{},key))localStorage.setItem(key,payload.local[key]);else localStorage.removeItem(key)}lessonProgress=JSON.parse(localStorage.getItem('sw-learning-progress')||'{}');lessonDrafts=JSON.parse(localStorage.getItem('sw-learning-drafts')||'{}');currentSongId=null;sections=[];loadAuthorStyle();await renderRecent();await renderSongs();renderLearning();renderMentorHistory();toast('Данные восстановлены из копии')}catch(err){console.error(err);toast('Не удалось прочитать резервную копию')}finally{e.target.value=''}};
+
 $('#clearDataBtn').onclick=async()=>{if(!confirm('Удалить все песни, идеи и подборки рифм с этого устройства? Прогресс обучения и история наставника останутся. Это действие нельзя отменить.'))return;for(const n of ['songs','ideas','rhymes','beats','recordings','versions'])await new Promise(r=>{const q=db.transaction(n,'readwrite').objectStore(n).clear();q.onsuccess=r});currentSongId=null;sections=[];renderRecent();toast('Локальные данные удалены')};
 $$('.quick-card').forEach(b=>b.onclick=()=>{const a=b.dataset.action;if(a==='new')createSong();else showScreen(a==='library'?'library':(a==='ideas'||a==='rhymes'?'studio':a))});
-$('#editQuickBtn').onclick=()=>toast('Настройка панели появится в следующей версии');
+$('#editQuickBtn').onclick=()=>toast('Панель быстрого доступа можно настроить в следующем обновлении');
 
 // Songwriter Studio 2.0 — расширенная локальная студия.
 function setStudioPanel(name){
