@@ -48,3 +48,11 @@
 
 /* 3.0 offline backup and author profile */
 #exportBackupBtn{width:100%;margin:4px 0 10px}.coach-settings .upload-tile{cursor:pointer}.coach-settings .search{margin-bottom:10px}.coach-settings .idea-input{margin:8px 0 12px}
+
+/* 3.0.1 — inline rhyme helper inside the lyric editor */
+.inline-rhyme-tools{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-top:8px}
+.inline-rhyme-tools .tool{font-size:10px;padding:8px 10px}
+.inline-rhyme-hint{font-size:10px;color:var(--muted)}
+.inline-rhyme-results{display:flex;flex-wrap:wrap;gap:7px;margin:9px 0 2px;padding:10px;background:#111713;border:1px solid var(--line);border-radius:12px}
+.inline-rhyme-results[hidden]{display:none}
+.inline-rhyme-results:empty{display:none}
