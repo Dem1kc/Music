@@ -1,7 +1,7 @@
 {
-  "name": "Songwriter Studio 2.0.2",
+  "name": "Songwriter Studio 2.1 Offline Mentor",
   "short_name": "Songwriter",
-  "description": "Личная мастерская для создания песен и рифм",
+  "description": "Личная офлайн-мастерская для создания песен и обучения",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

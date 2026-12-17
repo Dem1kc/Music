@@ -42,3 +42,7 @@
 .rhyme-chip.selected{background:var(--green);color:#142016;border-color:var(--green)}#addSelectedRhymes{margin:8px 0 16px}#addSelectedRhymes:disabled{opacity:.45}
 
 .rhyme-group-title{flex-basis:100%;margin:12px 0 2px;color:var(--muted);font-size:11px;font-weight:800;letter-spacing:.11em}.rhyme-chip{cursor:pointer;transition:background .15s,border-color .15s,transform .15s}.rhyme-chip:active{transform:scale(.97)}.rhyme-chip.selected{box-shadow:0 0 0 2px rgba(183,243,106,.18)}
+
+
+/* Songwriter Mentor 2.1 — local-only mentor UI */
+.mentor-topline{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.mentor-avatar{width:42px;height:42px;border-radius:13px;background:var(--green);color:#142016;display:grid;place-items:center;font-size:23px;font-weight:900}.mentor-points{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 16px}.mentor-points span{font-size:10px;color:var(--green);background:#202a22;border:1px solid #40513a;border-radius:20px;padding:7px 9px}.mentor-history-head{display:flex;justify-content:space-between;align-items:center;margin:20px 0 9px;font-size:12px}.mentor-history{display:grid;gap:8px}.mentor-history-item{display:grid;gap:4px;text-align:left;padding:11px;background:#101713;border:1px solid var(--line);border-radius:11px;color:var(--text)}.mentor-history-item b{font-size:11px}.mentor-history-item small{font-size:10px;color:var(--muted);line-height:1.4}.local-mentor .coach-result{white-space:pre-wrap;line-height:1.7}.coach-panel .coach-status{padding:9px 0}

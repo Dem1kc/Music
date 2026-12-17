@@ -1,4 +1,4 @@
-# Songwriter Studio 2.0 — Full Studio
+# Songwriter Studio 2.1 — Full Studio + Offline Mentor
 
 Обновлённая PWA-сборка для GitHub Pages. Приложение остаётся локальным: песни, идеи, рифмы, аудиофайлы и записи хранятся в IndexedDB на устройстве.
 
@@ -17,7 +17,7 @@
 2. Загрузите содержимое папки `songwriter-studio` в корень репозитория `Music`, заменив старые файлы.
 3. Не загружайте ZIP внутрь репозитория.
 4. Сделайте Commit changes и дождитесь завершения публикации GitHub Pages.
-5. На iPhone откройте сайт в Safari. Если видна старая версия, закройте вкладку и откройте сайт снова.
+5. На iPhone откройте сайт в Safari. Если видна старая версия, закройте вкладку и откройте сайт снова. Кэш Service Worker обновлён для версии 2.1.
 
 ## Хранение и ограничения
 - Все данные хранятся локально в браузере на устройстве. Очистка данных Safari может удалить проекты, записи и биты.
@@ -25,11 +25,8 @@
 - Аудиофайлы хранятся в IndexedDB. Для стабильной работы избегайте загрузки очень больших файлов; лимит импорта бита — 35 МБ, записи — 25 МБ.
 - Микрофон доступен только на защищённом HTTPS-сайте и после разрешения браузера. Поддержка формата записи зависит от браузера.
 - Сохранение версии создаёт снимок текста в архиве. Это не полноценное сравнение diff и не система восстановления версии.
-- AI-преподаватель из версии 1.2 сохранён. Для него по-прежнему нужен отдельно настроенный защищённый серверный endpoint; он не обязателен для остальных функций.
+- Добавлен Songwriter Mentor: локальный разбор текста и ответы по учебной базе без сервера и API-ключа.
 - Встроенный подбор рифм работает локально на ограниченном наборе слов и не заменяет AI или специализированный словарь.
-
-## AI-преподаватель
-Для реальных AI-разборов нужен отдельный endpoint. Не размещайте API-ключ в `app.js`, HTML или публичном репозитории. См. папку `worker` и инструкции версии 1.2.
 
 
 ## Songwriter Studio 2.0.2 — Rhyme Workshop update
@@ -47,3 +44,13 @@
 - Added approximate tail-sound matching for both languages.
 - Results remain offline and selectable; selected words can be saved into the user's rhyme collection.
 - This is a lightweight offline dictionary/heuristic matcher, not a full phonetic dictionary: stress, pronunciation variants and multi-syllabic phoneme alignment are not guaranteed.
+
+
+## Songwriter Studio 2.1 — Offline Mentor
+
+- Added Songwriter Mentor that runs entirely in the browser on the device.
+- No server endpoint, API key, account, or network request is used for mentor analysis.
+- Includes local text checks for line count, approximate line length, repeated words, approximate ending patterns, and guided writing advice.
+- Lesson answers can be reviewed locally; recent mentor reviews are stored in localStorage.
+- Important limitation: this is a rule-based offline mentor, not a generative AI model. It cannot reliably judge melody, actual vocal flow, nuanced meaning, or generate open-ended original text.
+- All mentor checks are heuristic and should be treated as suggestions, not definitive linguistic analysis.

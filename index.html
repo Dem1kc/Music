@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="stylesheet" href="./styles.css">
-  <title>Songwriter Studio 2.0</title>
+  <title>Songwriter Studio 2.1 · Offline Mentor</title>
 </head>
 <body>
   <div class="app-shell">
@@ -23,7 +23,7 @@
         <h1>Создавай<br><em>своё звучание.</em></h1>
         <p class="muted intro">Идеи, тексты и песни — в одном месте.</p>
         <button class="primary large" id="newSongBtn"><span>＋</span> Новая песня</button>
-        <button class="learning-promo" data-nav="learning"><span class="learning-promo-icon">✦</span><span><b>Школа автора</b><small>Уроки, практика и разбор твоих текстов с AI-преподавателем</small></span><strong>ОТКРЫТЬ ›</strong></button>
+        <button class="learning-promo" data-nav="learning"><span class="learning-promo-icon">✦</span><span><b>Школа автора</b><small>Уроки, практика и офлайн-наставник прямо на телефоне</small></span><strong>ОТКРЫТЬ ›</strong></button>
 
         <div class="section-head"><h2>Быстрый доступ</h2><button class="text-btn" id="editQuickBtn">Изменить</button></div>
         <div class="quick-grid" id="quickGrid">
@@ -98,15 +98,19 @@
         <div class="learning-progress"><div class="progress-top"><b>Твой прогресс</b><span id="learningProgressText">0 из 15 уроков</span></div><div class="progress-track"><span id="learningProgressBar"></span></div><small>Проходи уроки в своём темпе. Ответы сохраняются на устройстве.</small></div>
         <div id="learningTracks" class="learning-tracks"></div>
         <div id="lessonView" class="lesson-view" hidden><button class="back-btn" id="backToLessons">‹ Все направления</button><div id="lessonContent"></div></div>
-        <div class="coach-panel">
-          <div class="eyebrow">ТВОЙ ТВОРЧЕСКИЙ НАСТАВНИК</div><h2>AI-преподаватель</h2>
-          <p class="muted smallprint">Пришли свои строки или ответ на упражнение. Преподаватель разберёт сильные стороны, рифму, смысл и ритм, а затем предложит одно конкретное улучшение.</p>
-          <label class="field-label" for="coachFocus">Что разобрать?</label>
-          <select id="coachFocus" class="search"><option value="Общий разбор текста">Общий разбор текста</option><option value="Рифмы и созвучия">Рифмы и созвучия</option><option value="Смысл и образы">Смысл и образы</option><option value="Флоу и ритмика">Флоу и ритмика</option><option value="Припев и хук">Припев и хук</option><option value="Редактура строк">Редактура строк</option></select>
-          <label class="field-label" for="coachText">Твой текст</label><textarea id="coachText" class="idea-input" placeholder="Вставь куплет, припев или несколько строк…"></textarea>
-          <button class="primary" id="coachSendBtn">Разобрать мой текст</button>
-          <div id="coachStatus" class="coach-status" aria-live="polite"></div>
+        <div class="coach-panel local-mentor">
+          <div class="mentor-topline"><span class="mentor-avatar">✦</span><span class="tag">100% ОФЛАЙН</span></div>
+          <div class="eyebrow">ТВОЙ ТВОРЧЕСКИЙ НАСТАВНИК</div><h2>Songwriter Mentor</h2>
+          <p class="muted smallprint">Локальный наставник помогает разбирать тексты по понятным критериям, объясняет приёмы и предлагает одно упражнение. Твои записи не отправляются в интернет.</p>
+          <div class="mentor-points"><span>✓ Рифмы</span><span>✓ Смысл и образы</span><span>✓ Ритмика</span><span>✓ Редактура</span></div>
+          <label class="field-label" for="coachFocus">Направление разбора</label>
+          <select id="coachFocus" class="search"><option value="Общий разбор текста">Общий разбор текста</option><option value="Рифмы и созвучия">Рифмы и созвучия</option><option value="Смысл и образы">Смысл и образы</option><option value="Флоу и ритмика">Флоу и ритмика</option><option value="Припев и хук">Припев и хук</option><option value="Редактура строк">Редактура строк</option><option value="Вопрос по написанию песен">Задать вопрос по написанию песен</option></select>
+          <label class="field-label" for="coachText">Текст или вопрос</label><textarea id="coachText" class="idea-input" placeholder="Вставь свои строки или спроси, например: как сделать припев запоминающимся?"></textarea>
+          <button class="primary" id="coachSendBtn">Разобрать с наставником</button>
+          <div id="coachStatus" class="coach-status" aria-live="polite">Наставник работает локально. Интернет не нужен.</div>
           <article id="coachResult" class="coach-result" hidden></article>
+          <div class="mentor-history-head"><b>Последние разборы</b><button class="text-btn" id="clearMentorHistory">Очистить</button></div>
+          <div id="mentorHistory" class="mentor-history"></div>
         </div>
       </section>
 
@@ -114,8 +118,8 @@
         <div class="eyebrow">ПЕРСОНАЛИЗАЦИЯ</div><h1>Настройки</h1>
         <div class="setting-row"><div><b>Автосохранение</b><small>Сохранять изменения при вводе</small></div><span class="toggle on">ВКЛ</span></div>
         <div class="setting-row"><div><b>Хранение</b><small>Локально на этом устройстве</small></div><span class="tag">OFFLINE</span></div>
-        <div class="setting-row"><div><b>Версия</b><small>Songwriter Studio 2.0 · Full Studio</small></div><span class="tag">2.0</span></div>
-        <div class="coach-settings"><label class="field-label" for="coachEndpoint">Адрес AI-сервера</label><input class="search" id="coachEndpoint" placeholder="https://твой-сервер.example/coach"><small class="muted">Адрес можно оставить пустым до настройки сервера. Секретный ключ хранится только на сервере, не в этом приложении.</small><button class="secondary" id="saveCoachEndpoint">Сохранить адрес</button></div><p class="muted smallprint">AI-разбор работает через отдельный защищённый сервер. Без его настройки приложение продолжает работать офлайн.</p>
+        <div class="setting-row"><div><b>Версия</b><small>Songwriter Studio 2.1 · Offline Mentor</small></div><span class="tag">2.1</span></div>
+        <div class="coach-settings"><b>Songwriter Mentor</b><p class="muted smallprint">Наставник работает прямо в браузере на этом iPhone: без сервера, аккаунта, API-ключа и передачи текстов в сеть. Анализ основан на локальных правилах и учебной базе, поэтому он не является генеративной нейросетью и может ошибаться в оценке звучания.</p><span class="tag">ЛОКАЛЬНАЯ РАБОТА</span></div>
         <button class="danger-btn" id="clearDataBtn">Удалить все локальные данные</button>
       </section>
     </main>

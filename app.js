@@ -88,8 +88,8 @@ function openLesson(courseId,index){
  const taskHead=document.createElement('h3');taskHead.textContent='Твоя практика';card.appendChild(taskHead);
  const task=document.createElement('p');task.textContent=lesson.task;card.appendChild(task);
  const area=document.createElement('textarea');area.className='lesson-task';area.placeholder='Выполни задание здесь…';area.value=lessonDrafts[key]||'';area.addEventListener('input',()=>{lessonDrafts[key]=area.value;saveLearningState()});card.appendChild(area);
- const reviewBtn=document.createElement('button');reviewBtn.className='secondary lesson-review';reviewBtn.textContent='Попросить AI разобрать ответ';reviewBtn.onclick=()=>{const focus=course.title+' · '+lesson.title;const endpoint=getCoachEndpoint();if(!endpoint){toast('Сначала настрой AI-сервер в разделе «Ещё»');return}askCoach(area.value,focus,lesson.task)};card.appendChild(reviewBtn);
- const reviewInfo=document.createElement('p');reviewInfo.className='muted tiny-note';reviewInfo.textContent='Разбор доступен после настройки AI-сервера в настройках.';card.appendChild(reviewInfo);
+ const reviewBtn=document.createElement('button');reviewBtn.className='secondary lesson-review';reviewBtn.textContent='Разобрать ответ с офлайн-наставником';reviewBtn.onclick=()=>{if(!area.value.trim()){toast('Сначала напиши свой ответ');area.focus();return}$('#coachFocus').value='Общий разбор текста';$('#coachText').value=area.value;showScreen('learning');const result=localMentorReview(area.value,'Общий разбор текста',lesson.task+' · '+course.title+' · '+lesson.title);setCoachStatus('Разбор выполнен на устройстве. Текст никуда не отправлялся.');renderCoachAnswer(result);$('#coachResult').scrollIntoView({behavior:'smooth',block:'center'})};card.appendChild(reviewBtn);
+ const reviewInfo=document.createElement('p');reviewInfo.className='muted tiny-note';reviewInfo.textContent='Проверка выполняется локально на этом устройстве.';card.appendChild(reviewInfo);
  const hintBtn=document.createElement('button');hintBtn.className='text-btn';hintBtn.textContent='Показать подсказку';card.appendChild(hintBtn);
  const hint=document.createElement('div');hint.className='lesson-hint';hint.hidden=true;hint.textContent=lesson.hint;hintBtn.onclick=()=>{hint.hidden=!hint.hidden;hintBtn.textContent=hint.hidden?'Показать подсказку':'Скрыть подсказку'};card.appendChild(hint);
  const actions=document.createElement('div');actions.className='lesson-actions';
@@ -102,34 +102,57 @@ function renderLearningProgressOnly(){const total=learningCourses.reduce((n,c)=>
 $('#backToLessons').onclick=()=>{activeCourseId=null;renderLearning()};
 
 
-// AI-преподаватель: запросы идут только на собственный серверный endpoint.
-const COACH_ENDPOINT_KEY='sw-coach-endpoint';
-function getCoachEndpoint(){return localStorage.getItem(COACH_ENDPOINT_KEY)||''}
+// Songwriter Mentor — rule-based offline mentor. No network requests or API keys.
+const MENTOR_HISTORY_KEY='sw-offline-mentor-history';
+const mentorKnowledge={
+ 'Рифмы и созвучия':'Сначала произнеси строки вслух. Сравнивай звучание от ударной гласной до конца слова, а не только последние буквы. Затем проверь, помогает ли рифма раскрыть мысль. Не подгоняй смысл под удобное окончание.',
+ 'Смысл и образы':'Выбери одну главную мысль строки. Замени общие слова конкретной деталью: предметом, местом, действием или ощущением. Сильный образ обычно можно представить, а не только понять.',
+ 'Флоу и ритмика':'Прочитай строки вслух в ровном темпе и отметь места естественных ударений. Если приходится ускоряться или ломать произношение, попробуй сократить строку или переставить слова. Без аудио и бита оценка ритма остаётся приблизительной.',
+ 'Припев и хук':'Припев обычно держится на одной ясной эмоции или мысли. Найди короткую фразу, которую легко запомнить, и проверь, не перегружена ли она деталями. Повтор может быть полезен, если каждый повтор усиливает смысл.',
+ 'Редактура строк':'Для каждой строки спроси: что она добавляет? Убирай слова, которые не меняют образ, смысл или ритм. Сохраняй необычные формулировки, если они точны для твоей истории.',
+ 'Общий разбор текста':'Работай слоями: сначала главная мысль, затем образы, после этого рифмы и только потом ритмика. Не пытайся исправить всё одновременно.'
+};
 function setCoachStatus(message,isError=false){const el=$('#coachStatus');if(el){el.textContent=message;el.classList.toggle('error',isError)}}
 function renderCoachAnswer(text){const box=$('#coachResult');box.hidden=false;box.textContent=text;}
-async function askCoach(text,focus='Общий разбор текста',context=''){
- const endpoint=getCoachEndpoint();
- if(!endpoint){setCoachStatus('Сначала настрой адрес AI-сервера в разделе «Ещё → Настройки».',true);return}
- if(!text.trim()){setCoachStatus('Добавь несколько строк для разбора.',true);return}
- const btn=$('#coachSendBtn');if(btn){btn.disabled=true;btn.textContent='Разбираю…'}
- setCoachStatus('Отправляю текст преподавателю…');$('#coachResult').hidden=true;
- try{
-  const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:text.slice(0,6000),focus,context:context.slice(0,1500),language:'ru'})});
-  const data=await response.json().catch(()=>({}));
-  if(!response.ok)throw new Error(data.error||`Ошибка сервера (${response.status})`);
-  if(!data.answer)throw new Error('Сервер вернул пустой ответ.');
-  renderCoachAnswer(data.answer);setCoachStatus('Разбор готов. Используй рекомендации как материал для собственной редакции.');
- }catch(e){setCoachStatus('Не удалось получить разбор: '+(e.message||'проверь подключение и адрес сервера'),true)}
- finally{if(btn){btn.disabled=false;btn.textContent='Разобрать мой текст'}}
+function getMentorHistory(){try{return JSON.parse(localStorage.getItem(MENTOR_HISTORY_KEY)||'[]')}catch(e){return []}}
+function saveMentorHistory(item){const history=getMentorHistory();history.unshift(item);localStorage.setItem(MENTOR_HISTORY_KEY,JSON.stringify(history.slice(0,5)));renderMentorHistory()}
+function renderMentorHistory(){const root=$('#mentorHistory');if(!root)return;const history=getMentorHistory();root.innerHTML='';if(!history.length){root.textContent='Здесь появятся твои последние разборы.';return}history.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='mentor-history-item';const title=document.createElement('b');title.textContent=item.focus;const preview=document.createElement('small');preview.textContent=item.preview;const date=document.createElement('small');date.textContent=new Date(item.date).toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});b.append(title,preview,date);b.onclick=()=>renderCoachAnswer(item.answer);root.appendChild(b)})}
+function tokenizeWords(text){return (text.toLocaleLowerCase('ru').match(/[а-яёa-z']+/g)||[])}
+function lineEndToken(line){const words=tokenizeWords(line);return words[words.length-1]||''}
+function roughRhymeKey(word){const w=word.toLocaleLowerCase('ru').replace(/ё/g,'е');const m=w.match(/[аеёиоуыэюяaeiouy][а-яa-z']*$/i);return m?m[0]:w.slice(-3)}
+function localMentorReview(raw,focus='Общий разбор текста',context=''){
+ const text=raw.trim();if(!text)return 'Пока нечего разбирать. Добавь несколько строк или задай вопрос.';
+ const isQuestion=/\?|как |почему |что такое|с чего начать|подскажи/i.test(text)&&text.split(/\s+/).length<35;
+ if(isQuestion){const base=mentorKnowledge[focus]||mentorKnowledge['Общий разбор текста'];return `ОТВЕТ НА ВОПРОС\n${base}\n\nПОПРОБУЙ СЕЙЧАС\nПримени этот приём к двум строкам своей песни. Сначала сделай черновой вариант, затем прочитай его вслух и отметь, что изменилось.`}
+ const lines=text.split(/\n+/).map(x=>x.trim()).filter(Boolean),words=tokenizeWords(text),unique=new Set(words),avg=lines.length?lines.reduce((n,l)=>n+tokenizeWords(l).length,0)/lines.length:0;
+ const endMap=new Map();lines.forEach((line,i)=>{const end=lineEndToken(line);if(end){const key=roughRhymeKey(end);if(!endMap.has(key))endMap.set(key,[]);endMap.get(key).push({line:i+1,end})}});
+ const pairs=[...endMap.values()].filter(x=>x.length>1).flat();
+ const repeated=[...new Set(words.filter((w,i)=>words.indexOf(w)!==i&&w.length>3))].slice(0,6);
+ const filler=['очень','просто','просто','вроде','как-то','будто','снова','опять','yeah','baby','любовь'];
+ const fillers=[...new Set(words.filter(w=>filler.includes(w)))].slice(0,5);
+ const notes=[];
+ if(lines.length>=2)notes.push(`Структура: ${lines.length} строк, примерно ${avg.toFixed(1)} слова на строку. Это помогает увидеть длину, но само по себе не определяет музыкальный ритм.`);
+ else notes.push('Пока одна строка. Для разбора рифмовки и развития мысли добавь ещё 2–4 строки.');
+ if(pairs.length)notes.push(`Есть повторяющиеся приблизительные окончания: ${pairs.map(x=>`«${x.end}» (строка ${x.line})`).join(', ')}. Это подсказка по написанию, не точная фонетическая оценка.`);
+ else notes.push('Явных повторяющихся окончаний по локальному алгоритму не обнаружено. Проверь рифмы на слух: ударение и произношение важнее буквенного совпадения.');
+ if(repeated.length)notes.push(`Повторяются слова: ${repeated.join(', ')}. Проверь, работают ли повторы как художественный приём или их стоит разнообразить.`);
+ if(fillers.length)notes.push(`Есть слова, которые иногда ослабляют строку: ${fillers.join(', ')}. Проверь, каждое ли из них нужно именно здесь.`);
+ if(unique.size/Math.max(words.length,1)<.62&&words.length>10)notes.push('Лексика заметно повторяется. Можно поискать более точные глаголы и конкретные детали, не заменяя слова только ради разнообразия.');
+ const focusTip=mentorKnowledge[focus]||mentorKnowledge['Общий разбор текста'];
+ const task=focus==='Рифмы и созвучия'?'Выбери две соседние строки. Прочитай их вслух, проверь ударные гласные в окончаниях и попробуй один вариант с более точным созвучием.':focus==='Смысл и образы'?'Выбери одну общую фразу и перепиши её через конкретную деталь: место, предмет, действие или ощущение.':focus==='Флоу и ритмика'?'Прочитай текст вслух под ровный метроном или бит. Отметь строку, где сбивается дыхание, и попробуй сократить её.':focus==='Припев и хук'?'Сформулируй главную мысль припева в одной короткой фразе. Проверь, легко ли её повторить и запомнить.':focus==='Редактура строк'?'Отметь одну сильную строку, одну лишнюю и одну требующую доработки. Объясни себе почему.':'Выбери самую важную строку и объясни, какую мысль или эмоцию она несёт. Затем усили один образ, не меняя замысел.';
+ return `РАЗБОР ОТ SONGWRITER MENTOR\nЛокальный анализ · ${focus}\n\nЧТО ВИЖУ\n${notes.map((x,i)=>`${i+1}. ${x}`).join('\n')}\n\nПРИЁМ ДЛЯ РАБОТЫ\n${focusTip}\n\nОДНО СЛЕДУЮЩЕЕ ЗАДАНИЕ\n${task}${context?`\n\nКОНТЕКСТ УРОКА\n${context}`:''}\n\nВажно: это офлайн-анализ по правилам и словарным признакам, а не нейросеть. Он не слышит исполнение и может не распознать смысловые или фонетические нюансы. Окончательное решение — за автором.`;
+}
+function askCoach(text,focus='Общий разбор текста',context=''){
+ if(!text.trim()){setCoachStatus('Добавь несколько строк или задай вопрос наставнику.',true);return}
+ const answer=localMentorReview(text,focus,context);renderCoachAnswer(answer);setCoachStatus('Готово. Разбор выполнен на этом устройстве — текст не отправлялся в интернет.');saveMentorHistory({focus,preview:text.slice(0,100),answer,date:Date.now()});
 }
 $('#coachSendBtn').onclick=()=>askCoach($('#coachText').value,$('#coachFocus').value);
-$('#analyzeSongBtn').onclick=()=>{const song=getSong();const text=song.sections.map(x=>`[${x.name}]\n${x.text}`).join('\n\n').trim();if(!text){toast('Сначала добавь текст песни');return}$('#coachText').value=`Название: ${song.title}\nЖанр: ${song.genre||'не указан'}\nТемп: ${song.bpm||'не указан'} BPM\n\n${text}`;$('#coachFocus').value='Общий разбор текста';showScreen('learning');setTimeout(()=>$('#coachText').focus(),80)};
-
-$('#saveCoachEndpoint').onclick=()=>{const value=$('#coachEndpoint').value.trim();if(value){try{new URL(value)}catch(e){toast('Проверь адрес сервера');return}}localStorage.setItem(COACH_ENDPOINT_KEY,value);toast(value?'Адрес AI-сервера сохранён':'Адрес очищен')};
-$('#coachEndpoint').value=getCoachEndpoint();
+$('#analyzeSongBtn').onclick=()=>{const song=getSong();const text=song.sections.map(x=>`[${x.name}]\n${x.text}`).join('\n\n').trim();if(!text){toast('Сначала добавь текст песни');return}$('#coachText').value=`Название: ${song.title}\nЖанр: ${song.genre||'не указан'}\nТемп: ${song.bpm||'не указан'} BPM\n\n${text}`;$('#coachFocus').value='Общий разбор текста';showScreen('learning');setTimeout(()=>{askCoach($('#coachText').value,$('#coachFocus').value);$('#coachResult').scrollIntoView({behavior:'smooth',block:'center'})},80)};
+$('#clearMentorHistory').onclick=()=>{localStorage.removeItem(MENTOR_HISTORY_KEY);renderMentorHistory();toast('История разборов очищена')};
+renderMentorHistory();
 
 $('#settingsBtn').onclick=()=>showScreen('settings');
-$('#clearDataBtn').onclick=async()=>{if(!confirm('Удалить все песни, идеи и подборки рифм с этого устройства? Прогресс обучения и настройки AI останутся. Это действие нельзя отменить.'))return;for(const n of ['songs','ideas','rhymes','beats','recordings','versions'])await new Promise(r=>{const q=db.transaction(n,'readwrite').objectStore(n).clear();q.onsuccess=r});currentSongId=null;sections=[];renderRecent();toast('Локальные данные удалены')};
+$('#clearDataBtn').onclick=async()=>{if(!confirm('Удалить все песни, идеи и подборки рифм с этого устройства? Прогресс обучения и история наставника останутся. Это действие нельзя отменить.'))return;for(const n of ['songs','ideas','rhymes','beats','recordings','versions'])await new Promise(r=>{const q=db.transaction(n,'readwrite').objectStore(n).clear();q.onsuccess=r});currentSongId=null;sections=[];renderRecent();toast('Локальные данные удалены')};
 $$('.quick-card').forEach(b=>b.onclick=()=>{const a=b.dataset.action;if(a==='new')createSong();else showScreen(a==='library'?'library':(a==='ideas'||a==='rhymes'?'studio':a))});
 $('#editQuickBtn').onclick=()=>toast('Настройка панели появится в следующей версии');
 
